@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<meta name="theme-color" content="#14532D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Geo Quest">
+<title>Geo Quest - Chapitre 11</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --green:#16A34A;--green2:#4ADE80;--green3:#DCFCE7;
+  --brown:#92400E;--brown2:#D97706;--brown3:#FEF3C7;
+  --blue:#1D4ED8;--blue2:#60A5FA;--blue3:#DBEAFE;
+  --red:#DC2626;--red2:#F87171;--red3:#FEE2E2;
+  --orange:#EA580C;--orange2:#FB923C;--orange3:#FFEDD5;
+  --gold:#D97706;--gold2:#FCD34D;
+  --bg:#F0FDF4;--bg2:#fff;--bg3:#DCFCE7;
+  --txt:#14532D;--txt2:#6B7280;
+  --radius:16px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Nunito',system-ui,sans-serif;color:var(--txt);font-size:16px}
+#app{height:100vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--green);position:sticky;top:0;z-index:50;border-bottom:3px solid var(--green2)}
+.topbar-title{font-size:16px;font-weight:900;color:#fff}
+.topbar-xp{background:var(--gold2);color:var(--txt);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:800}
+.screen{display:none;padding:16px;padding-bottom:60px}
+.screen.active{display:block}
+
+/* HOME */
+.home-banner{background:linear-gradient(135deg,#052e16,#14532d,#166534);border-radius:var(--radius);padding:22px 18px;margin-bottom:16px;text-align:center;border:2px solid var(--green2)}
+.home-icon{font-size:56px;margin-bottom:10px;animation:bounce 2s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.home-title{font-size:22px;font-weight:900;color:#fff;margin-bottom:5px}
+.home-sub{font-size:13px;color:var(--green2);line-height:1.5}
+.xp-wrap{background:var(--bg2);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;border:2px solid var(--green3)}
+.xp-icon{font-size:30px}
+.xp-info{flex:1}
+.xp-lbl{font-size:11px;font-weight:800;color:var(--txt2);text-transform:uppercase;letter-spacing:.05em}
+.xp-val{font-size:20px;font-weight:900;color:var(--green)}
+.xp-bar{height:8px;background:var(--green3);border-radius:4px;overflow:hidden;margin-top:4px}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green2));border-radius:4px;transition:width .6s}
+.sec-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--txt2);margin-bottom:12px}
+.sessions{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+
+.sess-card{border-radius:var(--radius);padding:14px 16px;cursor:pointer;transition:transform .12s;border:2.5px solid;position:relative}
+.sess-card:active{transform:scale(0.97)}
+.sess-hdr{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.sess-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.sess-inf{flex:1}
+.sess-nm{font-size:14px;font-weight:800;margin-bottom:2px}
+.sess-ds{font-size:11px;color:var(--txt2);line-height:1.3}
+.sess-tags{display:flex;gap:6px;flex-wrap:wrap}
+.sess-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:rgba(0,0,0,.07)}
+.sess-done{position:absolute;top:10px;right:12px;font-size:20px}
+
+.c-green{background:var(--green3);border-color:var(--green)}.c-green .sess-nm{color:var(--green)}.c-green .sess-ico{background:rgba(22,163,74,.2)}
+.c-brown{background:var(--brown3);border-color:var(--brown)}.c-brown .sess-nm{color:var(--brown)}.c-brown .sess-ico{background:rgba(146,64,14,.15)}
+.c-blue{background:var(--blue3);border-color:var(--blue)}.c-blue .sess-nm{color:var(--blue)}.c-blue .sess-ico{background:rgba(29,78,216,.15)}
+.c-orange{background:var(--orange3);border-color:var(--orange)}.c-orange .sess-nm{color:var(--orange)}.c-orange .sess-ico{background:rgba(234,88,12,.15)}
+.c-gold{background:#FFFBEB;border-color:var(--gold)}.c-gold .sess-nm{color:var(--gold)}.c-gold .sess-ico{background:rgba(217,119,6,.15)}
+.c-red{background:var(--red3);border-color:var(--red)}.c-red .sess-nm{color:var(--red)}.c-red .sess-ico{background:rgba(220,38,38,.15)}
+.c-dark{background:#1c2434;border-color:#374151}.c-dark .sess-nm{color:#F9D030}.c-dark .sess-ds{color:#9CA3AF}.c-dark .sess-ico{background:rgba(249,208,48,.15)}
+
+/* SESSION */
+.q-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.btn-back{background:var(--green3);border:none;color:var(--green);width:38px;height:38px;border-radius:12px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:800}
+.q-prog-wrap{flex:1}
+.q-prog-lbl{font-size:10px;font-weight:700;color:var(--txt2);margin-bottom:2px;text-align:right}
+.q-prog{height:8px;background:var(--green3);border-radius:4px;overflow:hidden}
+.q-pfill{height:100%;border-radius:4px;transition:width .4s;background:var(--green)}
+.lives-wrap{display:flex;gap:2px}
+.heart{font-size:16px;transition:opacity .3s}
+.heart.lost{opacity:.15;filter:grayscale(1)}
+
+/* TIMER */
+.timer-row{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;background:var(--bg2);border-radius:var(--radius);padding:12px;border:2px solid var(--green3)}
+.timer-ring{position:relative;width:70px;height:70px;flex-shrink:0}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:6;stroke-linecap:round}
+.timer-bg-c{stroke:var(--green3)}
+.timer-fg-c{stroke:var(--green);transition:stroke-dashoffset 1s linear,stroke .3s}
+.timer-fg-c.warn{stroke:var(--orange)}
+.timer-fg-c.urgent{stroke:var(--red);animation:pulse .5s alternate infinite}
+@keyframes pulse{from{opacity:1}to{opacity:.3}}
+.timer-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:16px;font-weight:900;color:var(--txt)}
+.timer-num.warn{color:var(--orange)}
+.timer-num.urgent{color:var(--red)}
+.timer-info{flex:1}
+.timer-lbl{font-size:12px;font-weight:700;color:var(--txt2);margin-bottom:2px}
+.timer-status{font-size:13px;font-weight:800;color:var(--txt)}
+.timer-lives{font-size:12px;color:var(--txt2);margin-top:2px}
+
+/* LESSON */
+.lesson-card{background:var(--bg2);border-radius:var(--radius);padding:18px;margin-bottom:12px;border:2px solid var(--green3)}
+.lesson-emoji{font-size:36px;text-align:center;margin-bottom:8px}
+.lesson-title{font-size:16px;font-weight:900;color:var(--green);margin-bottom:10px;text-align:center}
+.lesson-text{font-size:14px;line-height:1.8;color:var(--txt)}
+.lesson-text b{color:var(--green);font-weight:800}
+.info-box{border-left:4px solid var(--green);background:var(--green3);border-radius:0 10px 10px 0;padding:10px 14px;margin:8px 0;font-size:13px;font-weight:600;line-height:1.6}
+.info-box.brown{border-left-color:var(--brown);background:var(--brown3)}
+.info-box.blue{border-left-color:var(--blue);background:var(--blue3)}
+.info-box.orange{border-left-color:var(--orange);background:var(--orange3)}
+.info-box.red{border-left-color:var(--red);background:var(--red3)}
+.vocab-box{background:#1c2434;border-radius:10px;padding:10px 14px;margin:8px 0}
+.vocab-term{font-size:14px;font-weight:900;color:#F9D030;margin-bottom:2px}
+.vocab-def{font-size:12px;color:#D1D5DB;font-weight:600;line-height:1.5}
+.compare-table{width:100%;border-collapse:collapse;margin:10px 0;border-radius:8px;overflow:hidden;font-size:12px}
+.compare-table th{padding:8px 10px;text-align:center;font-weight:800;font-size:11px}
+.compare-table th.g{background:var(--green);color:#fff}
+.compare-table th.b{background:var(--brown);color:#fff}
+.compare-table td{padding:7px 10px;text-align:center;border:1px solid var(--bg);font-weight:600}
+.compare-table td.g{background:var(--green3)}
+.compare-table td.b{background:var(--brown3)}
+
+/* QUESTION CARD */
+.q-card{background:var(--bg2);border-radius:var(--radius);padding:16px;margin-bottom:12px;border:2px solid var(--green3)}
+.q-badge{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--txt2);margin-bottom:8px}
+.q-text{font-size:15px;font-weight:700;color:var(--txt);line-height:1.5}
+.q-context{font-size:13px;color:var(--txt2);margin-top:6px;font-style:italic;line-height:1.4}
+
+/* MCQ */
+.mcq-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.mcq-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.mcq-btn{background:var(--bg2);border:2px solid var(--green3);color:var(--txt);border-radius:var(--radius);padding:12px 14px;font-size:14px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer;text-align:left;transition:border-color .1s,background .1s;line-height:1.3}
+.mcq-btn:active{transform:scale(.98)}
+.mcq-btn.ok{background:var(--green3);border-color:var(--green2);color:var(--green)}
+.mcq-btn.ko{background:var(--red3);border-color:var(--red2);color:var(--red)}
+.mcq-btn:disabled{cursor:default}
+
+/* TEXTE A TROUS */
+.trou-text{font-size:15px;font-weight:700;color:var(--txt);line-height:2.2;background:var(--green3);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.trou-blank{display:inline-block;min-width:80px;border-bottom:2.5px solid var(--green);background:transparent;text-align:center;font-weight:900;color:var(--green);font-size:15px;cursor:pointer;padding:0 4px}
+.trou-blank.filled{color:var(--txt);border-color:var(--green2)}
+.trou-blank.ok{color:var(--green);border-color:var(--green)}
+.trou-blank.ko{color:var(--red);border-color:var(--red)}
+.word-bank{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.word-chip{background:var(--bg2);border:2px solid var(--green);border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--green);cursor:pointer;transition:background .1s}
+.word-chip:active{background:var(--green3)}
+.word-chip.used{opacity:.3;cursor:default;pointer-events:none}
+
+/* MATCH */
+.match-wrap{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.match-row{display:flex;align-items:center;gap:8px}
+.match-left{background:var(--brown3);border:2px solid var(--brown);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:800;flex:1;text-align:center;color:var(--brown)}
+.match-arr{font-size:18px;color:var(--txt2);flex-shrink:0}
+.match-sel{flex:1;background:var(--bg2);border:2px solid var(--green3);color:var(--txt);border-radius:10px;padding:8px;font-size:13px;font-family:'Nunito',sans-serif;font-weight:700;cursor:pointer}
+.match-sel.ok{border-color:var(--green2);background:var(--green3);color:var(--green)}
+.match-sel.ko{border-color:var(--red2);background:var(--red3);color:var(--red)}
+
+/* FEEDBACK */
+.feedback{border-radius:var(--radius);padding:12px 16px;margin-bottom:12px;display:none;animation:sUp .2s ease}
+@keyframes sUp{from{transform:translateY(6px);opacity:0}to{transform:translateY(0);opacity:1}}
+.feedback.ok{background:var(--green3);border:2px solid var(--green2)}
+.feedback.ko{background:var(--red3);border:2px solid var(--red2)}
+.feedback .fbt{font-size:14px;font-weight:800;margin-bottom:3px}
+.feedback.ok .fbt{color:var(--green)}
+.feedback.ko .fbt{color:var(--red)}
+.feedback .fbd{font-size:13px;color:var(--txt2);line-height:1.5}
+
+/* BUTTONS */
+.btn-next{display:none;width:100%;background:var(--green);border:none;color:#fff;border-radius:var(--radius);padding:14px;font-size:15px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;margin-bottom:8px}
+.btn-primary{display:block;width:100%;background:var(--green);border:none;color:#fff;border-radius:var(--radius);padding:14px;font-size:15px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;margin-bottom:8px;text-align:center}
+.btn-secondary{display:block;width:100%;background:var(--bg2);border:2px solid var(--green3);color:var(--txt2);border-radius:var(--radius);padding:12px;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;text-align:center;margin-bottom:8px}
+.btn-check{background:var(--green);border:none;color:#fff;border-radius:var(--radius);padding:12px 18px;font-size:14px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer}
+
+/* RESULTS */
+.res-hero{text-align:center;padding:20px 0 16px}
+.res-emb{font-size:68px;margin-bottom:10px}
+.res-title{font-size:24px;font-weight:900;color:var(--green);margin-bottom:4px}
+.res-sub{font-size:13px;color:var(--txt2)}
+.enc-box{background:var(--green3);border-radius:var(--radius);padding:14px;margin-bottom:14px;text-align:center;border:2px solid var(--green2)}
+.enc-star{font-size:32px;margin-bottom:5px}
+.enc-txt{font-size:13px;font-weight:700;color:var(--txt);line-height:1.5}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:var(--bg2);border:2px solid var(--green3);border-radius:var(--radius);padding:12px;text-align:center}
+.stat-val{font-size:22px;font-weight:900;color:var(--green)}
+.stat-lbl{font-size:11px;font-weight:700;color:var(--txt2);margin-top:2px}
+.errors-box{background:var(--red3);border:2px solid var(--red2);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.errors-title{font-size:12px;font-weight:800;color:var(--red);margin-bottom:8px;text-transform:uppercase}
+.error-item{background:rgba(255,255,255,.6);border-radius:10px;padding:8px 12px;margin-bottom:6px}
+.error-q{font-size:12px;font-weight:700;color:var(--txt)}
+.error-ans{font-size:12px;font-weight:800;color:var(--green);margin-top:2px}
+
+/* TIMEOUT */
+.to-ov{position:fixed;inset:0;background:rgba(5,46,22,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;text-align:center;padding:28px}
+.to-ov.hidden{display:none}
+.to-icon{font-size:68px;margin-bottom:14px}
+.to-title{font-size:24px;font-weight:900;color:#fff;margin-bottom:8px}
+.to-msg{font-size:13px;color:rgba(255,255,255,.8);margin-bottom:22px;line-height:1.6}
+.to-retry{background:var(--green);border:none;color:#fff;border-radius:var(--radius);padding:14px 32px;font-size:16px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;margin-bottom:10px;width:100%;max-width:260px;display:block}
+.to-home{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:var(--radius);padding:12px 32px;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;width:100%;max-width:260px;display:block}
+
+/* GONG OVERLAY */
+.gong-ov{position:fixed;inset:0;background:rgba(5,46,22,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:300;text-align:center;padding:28px}
+.gong-ov.hidden{display:none}
+.gong-icon{font-size:80px;margin-bottom:16px;animation:gongPop 0.5s ease}
+@keyframes gongPop{0%{transform:scale(0.5)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.gong-title{font-size:28px;font-weight:900;color:var(--gold2);margin-bottom:8px}
+.gong-score{font-size:52px;font-weight:900;color:#fff;margin-bottom:6px}
+.gong-sub{font-size:14px;color:var(--green2);margin-bottom:20px;line-height:1.5}
+.gong-enc{background:rgba(255,255,255,.1);border-radius:var(--radius);padding:14px;margin-bottom:20px;max-width:320px;font-size:14px;font-weight:700;color:#fff;line-height:1.6}
+.gong-btn{background:var(--green);border:none;color:#fff;border-radius:var(--radius);padding:14px 36px;font-size:16px;font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;margin-bottom:10px;width:100%;max-width:260px}
+.gong-home{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:var(--radius);padding:12px 32px;font-size:14px;font-weight:700;font-family:'Nunito',sans-serif;cursor:pointer;width:100%;max-width:260px}
+
+/* CONFETTI */
+.confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:400}
+.confetto{position:absolute;border-radius:2px;animation:cffall linear forwards}
+@keyframes cffall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-title">&#127807; Geo Quest - Chap.11</div>
+    <div class="topbar-xp">&#11088; <span id="xp-disp">0</span> XP</div>
+  </div>
+
+  <div id="screen-home" class="screen active">
+    <div class="home-banner">
+      <div class="home-icon">&#127807;</div>
+      <div class="home-title">Geo Quest</div>
+      <div class="home-sub">Chapitre 11 - Habiter un espace agricole faiblement peuple<br>Minnesota &bull; Anti-Atlas &bull; Vocabulaire &bull; Bilan</div>
+    </div>
+    <div class="xp-wrap">
+      <div class="xp-icon">&#11088;</div>
+      <div class="xp-info">
+        <div class="xp-lbl">Progression</div>
+        <div class="xp-val" id="xp-count">0 XP</div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="sec-title">Sessions de revision</div>
+    <div class="sessions" id="sessions-list"></div>
+  </div>
+
+  <div id="screen-session" class="screen">
+    <div class="q-hdr">
+      <button class="btn-back" id="btn-back">&#8592;</button>
+      <div class="q-prog-wrap">
+        <div class="q-prog-lbl" id="q-lbl">1/8</div>
+        <div class="q-prog"><div class="q-pfill" id="q-pfill" style="width:0%"></div></div>
+      </div>
+      <div class="lives-wrap" id="lives-wrap"></div>
+    </div>
+    <div class="timer-row">
+      <div class="timer-ring">
+        <svg width="70" height="70" viewBox="0 0 70 70">
+          <circle class="timer-bg-c" cx="35" cy="35" r="28"/>
+          <circle class="timer-fg-c" id="timer-fg" cx="35" cy="35" r="28" stroke-dasharray="175.9" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="timer-num">10:00</div>
+      </div>
+      <div class="timer-info">
+        <div class="timer-lbl" id="timer-lbl">Temps restant</div>
+        <div class="timer-status" id="timer-status">En cours...</div>
+        <div class="timer-lives" id="timer-lives-lbl">3 vies</div>
+      </div>
+    </div>
+    <div id="session-content"></div>
+  </div>
+
+  <div id="screen-results" class="screen">
+    <div class="res-hero">
+      <div class="res-emb" id="res-emb">&#127942;</div>
+      <div class="res-title" id="res-title">Bravo !</div>
+      <div class="res-sub" id="res-sub"></div>
+    </div>
+    <div class="enc-box">
+      <div class="enc-star" id="enc-star">&#11088;</div>
+      <div class="enc-txt" id="enc-txt"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><div class="stat-val" id="res-ok">0/0</div><div class="stat-lbl">Bonnes rep.</div></div>
+      <div class="stat"><div class="stat-val" id="res-xp">+0</div><div class="stat-lbl">XP gagnes</div></div>
+    </div>
+    <div id="res-errors"></div>
+    <button class="btn-primary" id="btn-retry">&#128260; Recommencer</button>
+    <button class="btn-secondary" id="btn-home-res">&#127968; Accueil</button>
+  </div>
+</div>
+
+<div class="to-ov hidden" id="to-ov">
+  <div class="to-icon">&#9201;</div>
+  <div class="to-title" id="to-title">Temps ecoule !</div>
+  <div class="to-msg" id="to-msg">Recommence - la repetition fait progresser !</div>
+  <button class="to-retry" id="to-retry">&#128260; Recommencer</button>
+  <button class="to-home" id="to-home">&#127968; Accueil</button>
+</div>
+
+<div class="gong-ov hidden" id="gong-ov">
+  <div class="gong-icon">&#127942;</div>
+  <div class="gong-title" id="gong-title">Session terminee !</div>
+  <div class="gong-score" id="gong-score">0/0</div>
+  <div class="gong-sub" id="gong-sub"></div>
+  <div class="gong-enc" id="gong-enc"></div>
+  <button class="gong-btn" id="gong-retry">&#128260; Rejouer</button>
+  <button class="gong-home" id="gong-home">&#127968; Accueil</button>
+</div>
+<div class="confetti-wrap" id="confetti-wrap"></div>
+
+<script>
+// ============================================================
+// SESSIONS DATA
+// ============================================================
+var SESSIONS = [
+{
+  id:"s1", name:"Session 1 - Le vocabulaire cle",
+  ico:"&#128216;", color:"c-green",
+  desc:"Agriculture vivriere, commerciale, rendement, openfield, ferme...",
+  xp:80, timeLimit:600, lives:3,
+  steps:[
+    {type:"lesson", emoji:"&#128216;", title:"Le vocabulaire du chapitre 11",
+     text:'Voici les mots cles a connaitre parfaitement pour le controle :<div class="vocab-box"><div class="vocab-term">Agriculture vivriere</div><div class="vocab-def">Agriculture dont la production est destinee a nourrir uniquement la famille ou le village. Peu ou pas de vente.</div></div><div class="vocab-box"><div class="vocab-term">Agriculture commerciale</div><div class="vocab-def">Productions agricoles destinees a etre vendues sur le marche. Les agriculteurs vendent leur recolte.</div></div><div class="vocab-box"><div class="vocab-term">Agriculture intensive</div><div class="vocab-def">Systeme de production agricole donnant d\'importants rendements sur de petits espaces restreints. Utilise beaucoup de machines et d\'engrais.</div></div><div class="vocab-box"><div class="vocab-term">Rendement</div><div class="vocab-def">Production obtenue sur une surface donnee (ex : tonnes de ble par hectare).</div></div><div class="vocab-box"><div class="vocab-term">Exploitation agricole</div><div class="vocab-def">Entreprise dirigee par un agriculteur. Peut etre petite (village) ou tres grande (Minnesota).</div></div><div class="vocab-box"><div class="vocab-term">Openfield</div><div class="vocab-def">Paysage agricole a champs ouverts, sans haies et sans clotures de protection. Caracteristique des pays riches developpes.</div></div><div class="vocab-box"><div class="vocab-term">Ferme (Farmstead)</div><div class="vocab-def">Ensemble constitue par l\'habitation de l\'agriculteur et les batiments de son exploitation agricole.</div></div><div class="vocab-box"><div class="vocab-term">Deprise agricole</div><div class="vocab-def">Abandon progressif de l\'activite agricole ou d\'elevage. La population vieillit, les activites chutent.</div></div>'},
+
+    {type:"match",
+     q:"Relie chaque mot a sa definition :",
+     pairs:[
+       {left:"Openfield", right:"Champs ouverts sans haies"},
+       {left:"Rendement", right:"Production par surface donnee"},
+       {left:"Deprise", right:"Abandon progressif de l\'agriculture"},
+       {left:"Ferme (Farmstead)", right:"Habitation + batiments agricoles"}
+     ]},
+
+    {type:"mcq", q:"L\'agriculture vivriere est une agriculture dont la production est :",
+     choices:["Destinee a etre vendue dans les supermarches","Destinee a nourrir uniquement la famille ou le village","Tres intensive avec beaucoup de machines","Pratiquee uniquement dans les pays riches"],
+     answer:"Destinee a nourrir uniquement la famille ou le village",
+     explain:"L\'agriculture vivriere = nourrir sa famille/son village. Elle s\'oppose a l\'agriculture commerciale (destinee a etre vendue)."},
+
+    {type:"mcq", q:"Qu\'est-ce qu\'un openfield ?",
+     choices:["Un grand marche agricole ouvert","Un paysage agricole a champs ouverts sans haies ni clotures","Une ferme tres grande et moderne","Un type d\'agriculture tropicale"],
+     answer:"Un paysage agricole a champs ouverts sans haies ni clotures",
+     explain:"Openfield = champs ouverts, sans haies ni clotures de protection. C\'est le paysage dominant dans les pays riches comme le Minnesota."},
+
+    {type:"trou",
+     sentence:"L\'agriculture __ est un systeme de production agricole donnant d\'importants __ sur de petits espaces. Les agriculteurs utilisent beaucoup de __ et d\'engrais.",
+     blanks:["intensive","rendements","machines"],
+     words:["intensive","rendements","machines","vivriere","villages","animaux"]},
+
+    {type:"mcq", q:"La deprise agricole se caracterise par :",
+     choices:["Une augmentation des rendements","Un afflux de jeunes agriculteurs","Un abandon progressif de l\'activite agricole, une population vieillissante","Un developpement des openfields"],
+     answer:"Un abandon progressif de l\'activite agricole, une population vieillissante",
+     explain:"La deprise = abandon progressif. La population vieillit, le nombre d\'habitants et les activites chutent. C\'est le contraire d\'un espace attractif."},
+
+    {type:"mcq", q:"Une exploitation agricole est :",
+     choices:["Un grand supermarche agricole","Une entreprise dirigee par un agriculteur","Le paysage de champs ouverts","Un village de paysans pauvres"],
+     answer:"Une entreprise dirigee par un agriculteur",
+     explain:"L\'exploitation agricole = entreprise dirigee par un agriculteur. Elle peut etre petite (pays pauvres) ou enorme (Minnesota : des milliers d\'hectares)."}
+  ]
+},
+{
+  id:"s2", name:"Session 2 - Le Minnesota (pays riche)",
+  ico:"&#127482;&#127480;", color:"c-blue",
+  desc:"Agriculture intensive, openfield, isolement, infrastructures...",
+  xp:90, timeLimit:600, lives:3,
+  steps:[
+    {type:"lesson", emoji:"&#127482;&#127480;", title:"Habiter dans un pays riche : le Minnesota",
+     text:'Le Minnesota est un Etat des <b>Etats-Unis</b>, en Amerique du Nord. C\'est un exemple d\'espace agricole dans un <b>pays riche et developpe</b>.<div class="info-box blue">&#127758; <b>Localisation :</b> Etats-Unis, Amerique du Nord, au nord du pays pres du Canada.</div><div class="info-box"><b>L\'agriculture du Minnesota :</b><br>- Agriculture <b>intensive et commerciale</b><br>- Les agriculteurs recherchent des <b>rendements</b> toujours plus eleves<br>- Les <b>exploitations sont tres grandes</b> (des milliers d\'hectares)<br>- Techniques <b>innovantes</b> : machines agricoles, engrais, pesticides<br>- Paysage dominant : l\'<b>openfield</b> (champs ouverts sans haies)</div><div class="info-box orange"><b>L\'habitat :</b> les habitants vivent dans des <b>fermes isolees</b> (farmsteads) dispersees dans les champs. Pas de villages comme en France.</div><div class="info-box brown"><b>L\'isolement :</b> compense par les <b>infrastructures de transport</b> (routes, autoroutes). Mais les distances restent importantes pour acceder a l\'ecole ou l\'hopital.</div><div class="info-box red"><b>Deux dynamiques :</b><br>- Espaces <b>attractifs</b> : des populations urbaines arrivent, font monter les prix<br>- Espaces en <b>deprise</b> : population vieillissante, activites qui chutent</div>'},
+
+    {type:"mcq", q:"Dans quel pays et sur quel continent se trouve le Minnesota ?",
+     choices:["En France, en Europe","Au Canada, en Amerique du Nord","Aux Etats-Unis, en Amerique du Nord","Au Maroc, en Afrique"],
+     answer:"Aux Etats-Unis, en Amerique du Nord",
+     explain:"Le Minnesota est un Etat des Etats-Unis, en Amerique du Nord, au nord du pays pres de la frontiere canadienne."},
+
+    {type:"mcq", q:"Comment est l\'agriculture dans le Minnesota ?",
+     choices:["Vivriere et peu mecanisee","Intensive et commerciale, avec de grands rendements","Pratiquee en petits villages par des paysans pauvres","Traditionnelle, sans machines"],
+     answer:"Intensive et commerciale, avec de grands rendements",
+     explain:"Dans les pays riches comme le Minnesota : agriculture intensive + commerciale, grandes exploitations, machines, engrais, rendements eleves. C\'est exactement le contraire de l\'Anti-Atlas."},
+
+    {type:"mcq", q:"Comment vivent les agriculteurs du Minnesota ?",
+     choices:["Dans des villages tres peuplas","Dans des fermes isolees dispersees dans les champs (farmsteads)","Dans des grandes villes proches","Dans des maisons groupees en hameaux"],
+     answer:"Dans des fermes isolees dispersees dans les champs (farmsteads)",
+     explain:"Au Minnesota, l\'habitat est disperse : des fermes isolees (farmsteads) au milieu des champs. Tres different des villages regroupes que l\'on connait en France ou au Maroc."},
+
+    {type:"mcq", q:"Comment est compense l\'isolement des fermes du Minnesota ?",
+     choices:["Par la presence de nombreux villages proches","Par les infrastructures de transport (routes, autoroutes)","Par Internet uniquement","Par des helicopteres"],
+     answer:"Par les infrastructures de transport (routes, autoroutes)",
+     explain:"L\'isolement est compense par les infrastructures de transport qui relient les fermes aux villes. Mais les distances restent importantes pour l\'ecole ou l\'hopital."},
+
+    {type:"trou",
+     sentence:"Au Minnesota, l\'agriculture est __ et __. Les exploitations sont __ et les agriculteurs utilisent des machines et des engrais. Le paysage dominant est l\'__.",
+     blanks:["intensive","commerciale","grandes","openfield"],
+     words:["intensive","commerciale","grandes","openfield","vivriere","petites","villages","bocage"]},
+
+    {type:"mcq", q:"Qu\'est-ce qu\'un espace agricole attractif ?",
+     choices:["Un espace qui perd de la population","Un espace ou les jeunes agriculteurs partent","Un espace gagne par des populations urbaines, ou les prix des terres augmentent","Un espace uniquement consacre a l\'elevage"],
+     answer:"Un espace gagne par des populations urbaines, ou les prix des terres augmentent",
+     explain:"Espace attractif = des populations urbaines arrivent, font augmenter le prix des terres. C\'est le contraire de la deprise (abandon progressif, population vieillissante)."}
+  ]
+},
+{
+  id:"s3", name:"Session 3 - L\'Anti-Atlas marocain (pays pauvre)",
+  ico:"&#127474;&#127462;", color:"c-brown",
+  desc:"Agriculture vivriere, villages, paysans, faible mecanisation...",
+  xp:90, timeLimit:600, lives:3,
+  steps:[
+    {type:"lesson", emoji:"&#127474;&#127462;", title:"Habiter dans un pays pauvre : l\'Anti-Atlas marocain",
+     text:'L\'Anti-Atlas est une region montagneuse du <b>Maroc</b>, en <b>Afrique du Nord</b>. C\'est un exemple d\'espace agricole dans un <b>pays pauvre ou peu developpe</b>.<div class="info-box brown">&#127758; <b>Localisation :</b> Maroc, Afrique (Afrique du Nord / continent africain).</div><div class="info-box"><b>L\'agriculture de l\'Anti-Atlas :</b><br>- Agriculture <b>vivriere</b> : pour nourrir la famille ou le village<br>- <b>Peu ou pas mecanisee</b> : pas de grosses machines<br>- Les paysans sont <b>pauvres</b><br>- Petites exploitations, faibles rendements</div><div class="info-box orange"><b>L\'habitat :</b> les habitants vivent dans des <b>villages</b> regroupes (pas des fermes isolees). La vie sociale est centree sur le village.</div><div class="info-box red"><b>Les habitants pratiquent :</b><br>- Une agriculture <b>peu mecanisee</b><br>- Parfois de l\'elevage extensif<br>- Des activites complementaires</div><div class="info-box blue"><b>Problematiques :</b> exode rural (depart vers les villes), manque d\'infrastructures, acces difficile aux services de base (ecole, hopital).</div>'},
+
+    {type:"mcq", q:"Dans quel pays et sur quel continent se trouve l\'Anti-Atlas ?",
+     choices:["En France, en Europe","Aux Etats-Unis, en Amerique du Nord","Au Maroc, en Afrique","En Inde, en Asie"],
+     answer:"Au Maroc, en Afrique",
+     explain:"L\'Anti-Atlas est une region montagneuse du Maroc, en Afrique (plus precisement en Afrique du Nord)."},
+
+    {type:"mcq", q:"Comment est l\'agriculture dans l\'Anti-Atlas marocain ?",
+     choices:["Intensive et commerciale avec de grands rendements","Vivriere, peu mecanisee, pratiquee par des paysans pauvres","Tres moderne avec des machines et des engrais","Composee de grands openfields"],
+     answer:"Vivriere, peu mecanisee, pratiquee par des paysans pauvres",
+     explain:"Dans l\'Anti-Atlas : agriculture vivriere (pour se nourrir), peu mecanisee (peu de machines), paysans pauvres. C\'est l\'oppose du Minnesota."},
+
+    {type:"mcq", q:"Comment vivent les habitants de l\'Anti-Atlas ?",
+     choices:["Dans des fermes isolees dispersees","Dans de grandes villes modernes","Dans des villages regroupes","Dans des fermes commerciales"],
+     answer:"Dans des villages regroupes",
+     explain:"Dans l\'Anti-Atlas, l\'habitat est groupe en villages. C\'est tres different du Minnesota ou les gens vivent dans des fermes isolees."},
+
+    {type:"match",
+     q:"Compare Minnesota et Anti-Atlas :",
+     pairs:[
+       {left:"Minnesota : type d\'agriculture", right:"Intensive et commerciale"},
+       {left:"Minnesota : habitat", right:"Fermes isolees (farmsteads)"},
+       {left:"Anti-Atlas : type d\'agriculture", right:"Vivriere, peu mecanisee"},
+       {left:"Anti-Atlas : habitat", right:"Villages regroupes"}
+     ]},
+
+    {type:"mcq", q:"Quelle est la difference principale entre l\'agriculture du Minnesota et celle de l\'Anti-Atlas ?",
+     choices:["Il n\'y a pas de difference, les deux sont similaires","Le Minnesota est plus froid","Au Minnesota : intensive/commerciale/mecanisee. Dans l\'Anti-Atlas : vivriere/peu mecanisee/paysans pauvres","L\'Anti-Atlas est plus grand que le Minnesota"],
+     answer:"Au Minnesota : intensive/commerciale/mecanisee. Dans l\'Anti-Atlas : vivriere/peu mecanisee/paysans pauvres",
+     explain:"C\'est LA comparaison cle du chapitre ! Minnesota (pays riche) = intensive + commerciale + mecanisee. Anti-Atlas (pays pauvre) = vivriere + peu mecanisee + paysans pauvres."},
+
+    {type:"trou",
+     sentence:"Dans l\'Anti-Atlas marocain, les habitants vivent dans des __ regroupes. L\'agriculture est __ et peu __. Les paysans sont __.",
+     blanks:["villages","vivriere","mecanisee","pauvres"],
+     words:["villages","vivriere","mecanisee","pauvres","fermes","intensive","riche","moderne"]}
+  ]
+},
+{
+  id:"s4", name:"Session 4 - Le schema-bilan",
+  ico:"&#128200;", color:"c-orange",
+  desc:"Maitriser le schema de synthese du chapitre",
+  xp:80, timeLimit:600, lives:3,
+  steps:[
+    {type:"lesson", emoji:"&#128200;", title:"Le schema-bilan du chapitre 11",
+     text:'Le schema-bilan resume tout le chapitre. Apprends-le par coeur !<table class="compare-table"><tr><th class="g" colspan="3">Agriculture vivriere (pays pauvres)</th></tr><tr><td class="g">Espace</td><td class="g">Habitat</td><td class="g">Habitants</td></tr><tr><td class="g">Villages</td><td class="g">Maisons groupees en villages</td><td class="g">Paysans pauvres -> agriculture peu mecanisee</td></tr></table><table class="compare-table" style="margin-top:8px"><tr><th class="b" colspan="3">Agriculture commerciale (pays riches)</th></tr><tr><td class="b">Espace</td><td class="b">Habitat</td><td class="b">Habitants</td></tr><tr><td class="b">Grandes fermes</td><td class="b">Fermes isolees (farmsteads)</td><td class="b">Agriculteurs a la tete de grandes exploitations -> agriculture intensive et mecanisee</td></tr></table><div class="info-box" style="margin-top:10px"><b>A retenir :</b> Les deux types d\'espaces ont en commun d\'etre des espaces agricoles FAIBLEMENT PEUPLES. Ce qui les distingue : le niveau de richesse du pays et le type d\'agriculture.</div>'},
+
+    {type:"mcq", q:"Dans le schema-bilan, l\'agriculture vivriere est associee a quel type d\'habitat ?",
+     choices:["Des fermes isolees","Des grandes villes","Des villages regroupes","Des openfields"],
+     answer:"Des villages regroupes",
+     explain:"Dans le schema : agriculture vivriere (pays pauvres) -> villages. Agriculture commerciale (pays riches) -> grandes fermes isolees."},
+
+    {type:"mcq", q:"Selon le schema-bilan, dans les espaces a agriculture commerciale, les habitants sont :",
+     choices:["Des paysans pauvres pratiquant une agriculture peu mecanisee","Des ouvriers d\'usine","Des agriculteurs a la tete de grandes exploitations pratiquant une agriculture intensive et mecanisee","Des nomades"],
+     answer:"Des agriculteurs a la tete de grandes exploitations pratiquant une agriculture intensive et mecanisee",
+     explain:"Schema-bilan : agriculture commerciale -> grandes fermes -> agriculteurs a la tete de grandes exploitations -> agriculture intensive et mecanisee + ouvriers agricoles."},
+
+    {type:"trou",
+     sentence:"Dans les espaces a agriculture vivriere : habitat en __ regroupes, habitants = des paysans __, agriculture peu __. Dans les espaces a agriculture commerciale : habitat en grandes __, habitants = des agriculteurs de grandes __, agriculture intensive et __.",
+     blanks:["villages","pauvres","mecanisee","fermes","exploitations","mecanisee"],
+     words:["villages","pauvres","mecanisee","fermes","exploitations","mecanisee","villes","riches","vivriere","openfields"]},
+
+    {type:"mcq", q:"Qu\'ont en commun le Minnesota et l\'Anti-Atlas ?",
+     choices:["Le meme type d\'agriculture","Le meme pays","Ce sont tous les deux des espaces agricoles faiblement peuples","Le meme niveau de richesse"],
+     answer:"Ce sont tous les deux des espaces agricoles faiblement peuples",
+     explain:"Les deux exemples illustrent le meme theme : des espaces FAIBLEMENT PEUPLES a vocation agricole. Ce qui les distingue : le niveau de developpement du pays et donc le type d\'agriculture."},
+
+    {type:"mcq", q:"Dans le schema-bilan, les ouvriers agricoles sont associes a quel type d\'agriculture ?",
+     choices:["L\'agriculture vivriere","L\'agriculture commerciale intensive","L\'agriculture de subsistance","L\'agriculture d\'elevage extensif"],
+     answer:"L\'agriculture commerciale intensive",
+     explain:"Schema : agriculture commerciale -> grandes fermes -> agriculteurs de grandes exploitations MAIS AUSSI des ouvriers agricoles (salaries qui travaillent dans les grandes fermes)."},
+
+    {type:"match",
+     q:"Complete le schema-bilan (relie chaque element) :",
+     pairs:[
+       {left:"Agriculture vivriere", right:"Villages + paysans pauvres"},
+       {left:"Agriculture commerciale", right:"Grandes fermes + exploitations"},
+       {left:"Minnesota", right:"Agriculture intensive et mecanisee"},
+       {left:"Anti-Atlas", right:"Agriculture peu mecanisee"}
+     ]}
+  ]
+},
+{
+  id:"s5", name:"Session 5 - Le bilan du chapitre",
+  ico:"&#128196;", color:"c-gold",
+  desc:"Les grandes conclusions : pays riches vs pays pauvres",
+  xp:80, timeLimit:600, lives:3,
+  steps:[
+    {type:"lesson", emoji:"&#128196;", title:"Le bilan du chapitre 11",
+     text:'Le bilan resume les grandes idees du chapitre :<div class="info-box blue"><b>Dans les pays riches :</b><br>- Agriculture intensive et commerciale<br>- Agriculteur recherche des rendements toujours plus eleves<br>- Exploitations agricoles grandes<br>- Techniques innovantes : machines, engrais, pesticides<br>- Paysage dominant : l\'openfield<br>- Isolement compense par les infrastructures de transport<br>- Mais distances importantes pour ecole et hopital</div><div class="info-box brown"><b>Dans les pays pauvres :</b><br>- Agriculture vivriere et peu mecanisee<br>- Paysans pauvres dans des villages<br>- Faibles rendements<br>- Manque d\'infrastructures<br>- Exode rural vers les villes</div><div class="info-box orange"><b>Deux dynamiques dans les espaces agricoles :</b><br>- Espaces ATTRACTIFS : populations urbaines arrivent, prix des terres augmentent<br>- Espaces en DEPRISE : population vieillissante, habitants et activites chutent</div>'},
+
+    {type:"mcq", q:"Selon le bilan, dans les pays riches, quel est le paysage agricole dominant ?",
+     choices:["Les bocages (haies et clotures)","Les openfields (champs ouverts)","Les terrasses de montagne","Les forets tropicales"],
+     answer:"Les openfields (champs ouverts)",
+     explain:"Bilan : dans les pays riches, l\'openfield est le paysage dominant. Ce sont des champs ouverts, sans haies ni clotures, typiques des grandes exploitations mecanisees."},
+
+    {type:"mcq", q:"Dans les pays riches, comment l\'isolement des espaces agricoles est-il compense ?",
+     choices:["Il n\'est pas compense","Par les infrastructures de transport (routes)","Par des helicopteres et avions","Par des commerces ambulants"],
+     answer:"Par les infrastructures de transport (routes)",
+     explain:"Le bilan precise : l\'isolement est compense par les infrastructures de transport. Mais les distances restent importantes pour certains services (ecole, hopital)."},
+
+    {type:"mcq", q:"Un espace agricole est en deprise quand :",
+     choices:["De nombreux jeunes s\'y installent","Des populations urbaines y arrivent","La population vieillit, les habitants et les activites chutent","Les rendements augmentent"],
+     answer:"La population vieillit, les habitants et les activites chutent",
+     explain:"Deprise = population vieillissante, nombre d\'habitants et activites qui chutent. C\'est l\'oppose d\'un espace attractif (qui gagne de nouveaux habitants)."},
+
+    {type:"trou",
+     sentence:"Dans les pays les plus riches, l\'agriculture est avant tout __ et __. L\'agriculteur recherche des __ toujours plus eleves. Les __ agricoles sont grandes. Le paysage dominant est l\'__.",
+     blanks:["intensive","commerciale","rendements","exploitations","openfield"],
+     words:["intensive","commerciale","rendements","exploitations","openfield","vivriere","villages","petites","bocage"]},
+
+    {type:"mcq", q:"Quelle est la difference entre un espace attractif et un espace en deprise ?",
+     choices:["Il n\'y a pas de difference","Attractif = nouvelles populations arrivent / Deprise = abandon progressif, population vieillissante","Attractif = agriculture vivriere / Deprise = agriculture commerciale","Attractif = pays pauvre / Deprise = pays riche"],
+     answer:"Attractif = nouvelles populations arrivent / Deprise = abandon progressif, population vieillissante",
+     explain:"Deux dynamiques contraires : attractif (populations urbaines arrivent, prix montent) vs deprise (abandon, vieillissement, baisse des activites). Les deux peuvent exister dans le meme pays."},
+
+    {type:"mcq", q:"Pourquoi les espaces agricoles faiblement peuples sont-ils difficiles a habiter dans les pays pauvres ?",
+     choices:["Il fait trop chaud","Manque d\'infrastructures, acces difficile aux services (ecole, hopital), paysans pauvres","Trop de machines agricoles","L\'agriculture est trop intensive"],
+     answer:"Manque d\'infrastructures, acces difficile aux services (ecole, hopital), paysans pauvres",
+     explain:"Dans les pays pauvres : pas assez de routes, ecoles et hopitaux loin, paysans pauvres avec peu de moyens. C\'est pourquoi beaucoup partent vers les villes (exode rural)."}
+  ]
+},
+{
+  id:"s6", name:"Session 6 - Les reperes geographiques",
+  ico:"&#127758;", color:"c-red",
+  desc:"Localiser les exemples etudies sur le planisphere",
+  xp:80, timeLimit:600, lives:3,
+  steps:[
+    {type:"lesson", emoji:"&#127758;", title:"Les reperes geographiques du chapitre",
+     text:'Pour le controle, tu dois savoir localiser les exemples etudies :<div class="info-box blue"><b>Minnesota :</b><br>- Continent : Amerique du Nord<br>- Pays : Etats-Unis d\'Amerique (USA)<br>- Region : nord des USA, pres du Canada<br>- Type d\'espace : pays RICHE et developpe</div><div class="info-box brown"><b>Anti-Atlas :</b><br>- Continent : Afrique (Afrique du Nord)<br>- Pays : Maroc<br>- Region : region montagneuse du Maroc<br>- Type d\'espace : pays PAUVRE ou peu developpe</div><div class="info-box"><b>Les continents a connaitre :</b><br>Amerique du Nord - Amerique du Sud - Europe - Afrique - Asie - Oceanie<br><br><b>Les oceans a connaitre :</b><br>Ocean Atlantique - Ocean Pacifique - Ocean Indien - Ocean Glacial Arctique - Ocean Glacial Antarctique</div><div class="info-box orange"><b>Pour le planisphere :</b><br>- Les espaces agricoles modernes a forts rendements sont en Amerique du Nord, Europe, Australie<br>- Les espaces agricoles traditionnels sont en Afrique, Asie du Sud, Amerique du Sud</div>'},
+
+    {type:"mcq", q:"Sur quel continent se trouve le Minnesota ?",
+     choices:["En Afrique","En Europe","En Amerique du Nord","En Asie"],
+     answer:"En Amerique du Nord",
+     explain:"Le Minnesota est un Etat des Etats-Unis, situe en Amerique du Nord, au nord du pays pres de la frontiere avec le Canada."},
+
+    {type:"mcq", q:"Dans quel pays et sur quel continent se trouve l\'Anti-Atlas ?",
+     choices:["En France, Europe","Aux Etats-Unis, Amerique du Nord","Au Maroc, Afrique","En Egypte, Afrique"],
+     answer:"Au Maroc, Afrique",
+     explain:"L\'Anti-Atlas est une region montagneuse du Maroc. Le Maroc est situe en Afrique du Nord, sur le continent africain."},
+
+    {type:"mcq", q:"Sur le planisphere du manuel (fiche 11), dans quels continents les espaces agricoles sont-ils essentiellement traditionnels (vivriere et elevage extensif) ?",
+     choices:["Amerique du Nord et Europe","Australie et Asie du Nord","Afrique, Asie du Sud, Amerique du Sud","Europe et Amerique du Nord uniquement"],
+     answer:"Afrique, Asie du Sud, Amerique du Sud",
+     explain:"Les espaces agricoles traditionnels (vivriere, elevage extensif, peu mecanises) sont surtout en Afrique, en Asie du Sud et en Amerique du Sud. Ce sont generalement des pays moins developpes."},
+
+    {type:"mcq", q:"Dans quels continents les espaces agricoles modernes a forts rendements sont-ils localises ?",
+     choices:["Afrique et Asie du Sud","Amerique du Nord, Europe et Australie","Amerique du Sud uniquement","Asie centrale seulement"],
+     answer:"Amerique du Nord, Europe et Australie",
+     explain:"Les espaces agricoles modernes a forts rendements (intensive, mecanisee, openfields) se trouvent surtout en Amerique du Nord (comme le Minnesota), en Europe et en Australie."},
+
+    {type:"match",
+     q:"Relie chaque exemple a sa localisation :",
+     pairs:[
+       {left:"Minnesota", right:"Amerique du Nord - Etats-Unis"},
+       {left:"Anti-Atlas", right:"Afrique - Maroc"},
+       {left:"Agriculture moderne", right:"Amerique du Nord, Europe, Australie"},
+       {left:"Agriculture vivriere", right:"Afrique, Asie du Sud, Am. du Sud"}
+     ]},
+
+    {type:"mcq", q:"Quel ocean separe l\'Europe de l\'Amerique du Nord ?",
+     choices:["L\'Ocean Pacifique","L\'Ocean Indien","L\'Ocean Atlantique","L\'Ocean Glacial Arctique"],
+     answer:"L\'Ocean Atlantique",
+     explain:"L\'Ocean Atlantique separe l\'Europe de l\'Amerique. Sur le planisphere, il est situe entre ces deux continents."}
+  ]
+},
+{
+  id:"s7", name:"Session 7 - Entrainement controle !",
+  ico:"&#127942;", color:"c-dark",
+  desc:"Toutes les notions melangees - niveau controle !",
+  xp:120, timeLimit:720, lives:3,
+  steps:[
+    {type:"mcq", q:"CONTROLE : Cite le continent, le pays et la region du premier exemple etudie (pays riche).",
+     choices:["Afrique, Maroc, Anti-Atlas","Amerique du Nord, Etats-Unis, Minnesota","Europe, France, Normandie","Asie, Chine, Shanghai"],
+     answer:"Amerique du Nord, Etats-Unis, Minnesota",
+     explain:"Premier exemple = pays riche. Minnesota = Amerique du Nord, Etats-Unis, Minnesota."},
+
+    {type:"mcq", q:"CONTROLE : Cite le continent, le pays et la region du deuxieme exemple etudie (pays pauvre).",
+     choices:["Amerique du Sud, Bresil, Amazonie","Asie, Inde, Himalaya","Afrique, Maroc, Anti-Atlas","Europe, Espagne, Catalogne"],
+     answer:"Afrique, Maroc, Anti-Atlas",
+     explain:"Deuxieme exemple = pays pauvre ou peu developpe. Anti-Atlas = Afrique, Maroc, region de l\'Anti-Atlas (massif montagneux)."},
+
+    {type:"mcq", q:"CONTROLE : Comment les habitants du Minnesota ont-ils mis en valeur leur territoire ?",
+     choices:["Par une agriculture vivriere avec de petits villages","Par une agriculture intensive et commerciale, de grandes exploitations mecanisees avec des infrastructures de transport","Par l\'elevage extensif dans des prairies naturelles","Par l\'abandon progressif des terres (deprise)"],
+     answer:"Par une agriculture intensive et commerciale, de grandes exploitations mecanisees avec des infrastructures de transport",
+     explain:"Minnesota = agriculture intensive + commerciale + grandes exploitations + machines + engrais + openfield + infrastructures de transport qui compensent l\'isolement."},
+
+    {type:"mcq", q:"CONTROLE : Comment les habitants de l\'Anti-Atlas se sont-ils adaptes a leur territoire ?",
+     choices:["En developpant une agriculture intensive et mecanisee","En vivant dans des fermes isolees au milieu des champs","En pratiquant une agriculture vivriere peu mecanisee et en vivant dans des villages regroupes","En installant des industries agroalimentaires"],
+     answer:"En pratiquant une agriculture vivriere peu mecanisee et en vivant dans des villages regroupes",
+     explain:"Anti-Atlas = agriculture vivriere + peu mecanisee + paysans pauvres + villages regroupes + conditions de vie difficiles (manque d\'infrastructures)."},
+
+    {type:"mcq", q:"CONTROLE : Definis en une phrase ce qu\'est un openfield.",
+     choices:["Un type d\'agriculture intensive utilisant des pesticides","Un paysage agricole a champs ouverts, sans haies et sans clotures de protection","Un grand marche agricole ouvert au public","Une ferme tres moderne equipee de machines"],
+     answer:"Un paysage agricole a champs ouverts, sans haies et sans clotures de protection",
+     explain:"Openfield = paysage a champs ouverts, sans haies ni clotures. C\'est le paysage dominant dans les pays riches a agriculture intensive comme le Minnesota."},
+
+    {type:"mcq", q:"CONTROLE : Qu\'est-ce que la deprise agricole ? Donne un exemple de ce qui se passe.",
+     choices:["Une augmentation des rendements agricoles","Un abandon progressif de l\'activite agricole : la population vieillit, les habitants et les activites chutent","Un developpement de nouvelles techniques agricoles","Une migration de populations urbaines vers les campagnes"],
+     answer:"Un abandon progressif de l\'activite agricole : la population vieillit, les habitants et les activites chutent",
+     explain:"Deprise = abandon progressif. La population vieillit, le nombre d\'habitants diminue, les activites chutent. C\'est une dynamique negative pour l\'espace agricole."},
+
+    {type:"trou",
+     sentence:"Les espaces agricoles faiblement peuples connaissent deux dynamiques contraires. Certains sont __ : ils sont gagnes par des populations __ nouvelles. D\'autres sont en __ : la population est __, le nombre d\'habitants et les activites __.",
+     blanks:["attractifs","urbaines","deprise","vieillissante","chutent"],
+     words:["attractifs","urbaines","deprise","vieillissante","chutent","rejetes","rurales","croissance","jeune","augmentent"]},
+
+    {type:"mcq", q:"CONTROLE : Quel est le point commun entre le Minnesota et l\'Anti-Atlas ?",
+     choices:["Ils ont le meme type d\'agriculture","Ils sont dans le meme pays","Ce sont tous les deux des espaces agricoles faiblement peuples","Ils ont le meme niveau de developpement"],
+     answer:"Ce sont tous les deux des espaces agricoles faiblement peuples",
+     explain:"Le point commun = ce sont tous les deux des espaces FAIBLEMENT PEUPLES a vocation agricole. Ce qui les distingue : le niveau de richesse du pays et donc le type d\'agriculture."}
+  ]
+}
+];
+
+// ENCOURAGEMENTS
+var ENC={
+  perfect:[
+    {star:"&#127942;",txt:"PARFAIT ! Tu es pret pour le controle de geo ! La prof va etre impressionnee !"},
+    {star:"&#11088;",txt:"INCROYABLE ! Score parfait ! Tu connais le chapitre 11 par coeur !"},
+    {star:"&#128293;",txt:"FEU ! 100% correct ! Tu maitrises Minnesota, Anti-Atlas, et tout le vocabulaire !"}
+  ],
+  good:[
+    {star:"&#128512;",txt:"Bien joue ! Tu progresses. Relis tes erreurs et recommence !"},
+    {star:"&#128170;",txt:"Bon travail ! Encore un effort sur les definitions et tu seras au top !"},
+    {star:"&#128077;",txt:"C\'est bien ! Continue a reviser, tu es sur la bonne voie !"}
+  ],
+  low:[
+    {star:"&#127807;",txt:"Continue ! Relis la lecon et recommence. Tu vas progresser !"},
+    {star:"&#128161;",txt:"Ne te decourage pas ! Chaque erreur est une lecon. Retente !"},
+    {star:"&#128260;",txt:"Courage ! La repetition fait progresser. Recommence encore une fois !"}
+  ]
+};
+function getEnc(ok,tot){var p=tot>0?ok/tot:0;var b=p>=1?ENC.perfect:p>=0.6?ENC.good:ENC.low;return b[Math.floor(Math.random()*b.length)];}
+
+// STATE
+var st={xp:0,done:{}};
+function loadSt(){try{var s=JSON.parse(localStorage.getItem("gq-st")||"{}");st=Object.assign({xp:0,done:{}},s);}catch(e){}}
+function saveSt(){localStorage.setItem("gq-st",JSON.stringify(st));}
+
+// ENGINE
+var cur={sess:null,steps:[],idx:0,score:0,correct:0,lives:3,answered:false,errors:[],timeLeft:0,startTime:600};
+var timerIv=null;
+var trouState={blanks:[],words:[],chosen:[],current:0};
+
+function showScreen(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active");});document.getElementById(id).classList.add("active");document.getElementById("app").scrollTop=0;}
+function goHome(){stopTimer();showScreen("screen-home");renderHome();}
+function stopTimer(){if(timerIv){clearInterval(timerIv);timerIv=null;}}
+
+function renderHome(){
+  document.getElementById("xp-disp").textContent=st.xp;
+  document.getElementById("xp-count").textContent=st.xp+" XP";
+  var maxXp=SESSIONS.reduce(function(a,s){return a+s.xp;},0);
+  document.getElementById("xp-fill").style.width=Math.min(100,Math.round((st.xp/maxXp)*100))+"%";
+  var list=document.getElementById("sessions-list");list.innerHTML="";
+  SESSIONS.forEach(function(sess){
+    var done=!!st.done[sess.id];
+    var card=document.createElement("div");card.className="sess-card "+sess.color;
+    if(done){var ds=document.createElement("div");ds.className="sess-done";ds.innerHTML="&#10004;&#65039;";card.appendChild(ds);}
+    var hdr=document.createElement("div");hdr.className="sess-hdr";
+    var ic=document.createElement("div");ic.className="sess-ico";ic.innerHTML=sess.ico;
+    var inf=document.createElement("div");inf.className="sess-inf";
+    inf.innerHTML="<div class='sess-nm'>"+sess.name+"</div><div class='sess-ds'>"+sess.desc+"</div>";
+    hdr.appendChild(ic);hdr.appendChild(inf);card.appendChild(hdr);
+    var tags=document.createElement("div");tags.className="sess-tags";
+    tags.innerHTML="<span class='sess-tag'>&#9201; "+Math.floor(sess.timeLimit/60)+"min</span><span class='sess-tag'>&#10084; 3 vies</span><span class='sess-tag'>&#11088; "+sess.xp+" XP</span>";
+    card.appendChild(tags);
+    card.addEventListener("click",function(){startSess(sess);});
+    list.appendChild(card);
+  });
+}
+
+function startSess(sess){
+  stopTimer();
+  cur.sess=sess;cur.steps=sess.steps.slice();
+  cur.idx=0;cur.score=0;cur.correct=0;
+  cur.lives=3;cur.answered=false;cur.errors=[];
+  cur.timeLeft=sess.timeLimit;cur.startTime=sess.timeLimit;
+  document.getElementById("to-ov").classList.add("hidden");
+  document.getElementById("gong-ov").classList.add("hidden");
+  showScreen("screen-session");
+  renderLives();startTimer();renderStep();
+}
+
+function startTimer(){
+  stopTimer();updateTimerUI();
+  timerIv=setInterval(function(){
+    cur.timeLeft--;updateTimerUI();
+    if(cur.timeLeft<=0){stopTimer();onTimeout();}
+  },1000);
+}
+function updateTimerUI(){
+  var t=cur.timeLeft,total=cur.startTime;
+  var m=Math.floor(t/60),s=String(t%60).padStart(2,"0");
+  var pct=total>0?t/total:0;var offset=175.9*(1-pct);
+  var fg=document.getElementById("timer-fg"),num=document.getElementById("timer-num");
+  if(fg){fg.style.strokeDashoffset=offset;fg.className="timer-fg-c"+(t<=60?" urgent":t<=120?" warn":"");}
+  if(num){num.textContent=m+":"+s;num.className="timer-num"+(t<=60?" urgent":t<=120?" warn":"");}
+  document.getElementById("timer-status").textContent=t<=60?"DEPECHE-TOI !":t<=120?"Plus que 2 min !":"En cours...";
+  document.getElementById("timer-lives-lbl").textContent=cur.lives+" vie"+(cur.lives>1?"s":"")+" restante"+(cur.lives>1?"s":"");
+}
+function onTimeout(){
+  document.getElementById("to-title").textContent=cur.lives<=0?"Plus de vies !":"Temps ecoule !";
+  document.getElementById("to-msg").innerHTML="Tu as eu <b>"+cur.correct+"</b> bonne(s) reponse(s).<br>Recommence - la repetition fait progresser !";
+  document.getElementById("to-ov").classList.remove("hidden");
+}
+
+function advance(){cur.idx++;document.getElementById("app").scrollTop=0;renderStep();}
+function renderLives(){
+  var w=document.getElementById("lives-wrap");w.innerHTML="";
+  for(var i=0;i<3;i++){var h=document.createElement("span");h.className="heart"+(i>=cur.lives?" lost":"");h.innerHTML="&#10084;&#65039;";w.appendChild(h);}
+}
+function loseLife(){
+  cur.lives=Math.max(0,cur.lives-1);renderLives();
+  if(cur.lives<=0){stopTimer();setTimeout(onTimeout,700);}
+}
+
+function renderStep(){
+  var total=cur.steps.length;
+  document.getElementById("q-pfill").style.width=Math.round((cur.idx/total)*100)+"%";
+  document.getElementById("q-lbl").textContent=(cur.idx+1)+"/"+total;
+  if(cur.idx>=total){endSess();return;}
+  var step=cur.steps[cur.idx];cur.answered=false;
+  var c=document.getElementById("session-content");
+  while(c.firstChild)c.removeChild(c.firstChild);
+  var map={lesson:doLesson,mcq:doMCQ,trou:doTrou,match:doMatch};
+  if(map[step.type])map[step.type](step,c);
+}
+
+function mkBtn(html,cls,fn){var b=document.createElement("button");b.className=cls;b.innerHTML=html;if(fn)b.addEventListener("click",fn);return b;}
+function mkFB(c){var fb=document.createElement("div");fb.className="feedback";c.appendChild(fb);return fb;}
+function showFB(fb,ok,msg){fb.className="feedback "+(ok?"ok":"ko");fb.innerHTML="<div class='fbt'>"+(ok?"&#10004; Correct !":"&#10006; Pas tout a fait...")+"</div><div class='fbd'>"+(msg||"")+"</div>";}
+function mkNext(c,lbl){var b=mkBtn((lbl||"Continuer")+" &#8594;","btn-next",advance);b.style.display="none";c.appendChild(b);return b;}
+
+// LESSON
+function doLesson(s,c){
+  var card=document.createElement("div");card.className="lesson-card";
+  card.innerHTML="<div class='lesson-emoji'>"+s.emoji+"</div><div class='lesson-title'>"+s.title+"</div><div class='lesson-text'>"+s.text+"</div>";
+  c.appendChild(card);c.appendChild(mkBtn("J\'ai compris ! &#9193;","btn-primary",advance));
+}
+
+// MCQ
+function doMCQ(s,c){
+  var qc=document.createElement("div");qc.className="q-card";
+  qc.innerHTML="<div class='q-badge'>&#10067; Question</div><div class='q-text'>"+s.q+"</div>";
+  c.appendChild(qc);
+  var grid=document.createElement("div");grid.className="mcq-grid";
+  var fb=mkFB(c);var nb=mkNext(c);var btns=[];
+  shuffle(s.choices.slice()).forEach(function(ch){
+    var b=document.createElement("button");b.className="mcq-btn";b.textContent=ch;
+    b.addEventListener("click",function(){
+      if(cur.answered)return;cur.answered=true;
+      btns.forEach(function(x){x.disabled=true;});
+      var ok=(ch===s.answer);b.classList.add(ok?"ok":"ko");
+      if(!ok){btns.forEach(function(x){if(x.textContent===s.answer)x.classList.add("ok");});loseLife();cur.errors.push({q:s.q.substring(0,50),ans:s.answer});}
+      else{cur.score+=10;cur.correct++;if(Math.random()>.5)confetti();}
+      showFB(fb,ok,s.explain);nb.style.display="block";
+    });
+    btns.push(b);grid.appendChild(b);
+  });
+  c.insertBefore(grid,fb);
+}
+
+// TEXTE A TROUS
+function doTrou(s,c){
+  var qc=document.createElement("div");qc.className="q-card";
+  qc.innerHTML="<div class='q-badge'>&#9997;&#65039; Texte a trous</div><div class='q-text'>Clique sur un mot ci-dessous, puis sur le blanc correspondant.</div>";
+  c.appendChild(qc);
+
+  trouState.blanks=s.blanks.slice();
+  trouState.words=shuffle(s.words.slice());
+  trouState.chosen=s.blanks.map(function(){return null;});
+  trouState.selected=null;
+
+  // Build sentence with blanks
+  var parts=s.sentence.split("__");
+  var sentDiv=document.createElement("div");sentDiv.className="trou-text";
+  var blankEls=[];
+  parts.forEach(function(part,i){
+    sentDiv.appendChild(document.createTextNode(part));
+    if(i<parts.length-1){
+      var span=document.createElement("span");span.className="trou-blank";span.dataset.idx=i;span.textContent="___";
+      span.addEventListener("click",function(){
+        var idx=parseInt(this.dataset.idx);
+        if(trouState.selected!==null){
+          // Place selected word in this blank
+          if(trouState.chosen[idx]!==null){
+            // return previous word to bank
+            var prev=trouState.chosen[idx];
+            document.querySelectorAll(".word-chip").forEach(function(chip){
+              if(chip.dataset.word===prev)chip.classList.remove("used");
+            });
+          }
+          trouState.chosen[idx]=trouState.selected;
+          this.textContent=trouState.selected;this.classList.add("filled");
+          // Mark chip used
+          document.querySelectorAll(".word-chip").forEach(function(chip){
+            if(chip.dataset.word===trouState.selected&&!chip.classList.contains("used")){chip.classList.add("used");trouState.selected=null;}
+          });
+        }
+      });
+      blankEls.push(span);sentDiv.appendChild(span);
+    }
+  });
+  c.appendChild(sentDiv);
+
+  // Word bank
+  var bank=document.createElement("div");bank.className="word-bank";
+  trouState.words.forEach(function(w){
+    var chip=document.createElement("div");chip.className="word-chip";chip.textContent=w;chip.dataset.word=w;
+    chip.addEventListener("click",function(){
+      if(this.classList.contains("used"))return;
+      document.querySelectorAll(".word-chip").forEach(function(x){x.style.background="";});
+      trouState.selected=w;this.style.background="var(--green3)";
+    });
+    bank.appendChild(chip);
+  });
+  c.appendChild(bank);
+
+  var fb=mkFB(c);var nb=mkNext(c);
+  c.appendChild(mkBtn("Verifier &#10003;","btn-check",function(){
+    if(cur.answered)return;
+    var allFilled=trouState.chosen.every(function(v){return v!==null;});
+    if(!allFilled){alert("Remplis tous les blancs d\'abord !");return;}
+    cur.answered=true;
+    var ok=true;var wrong=0;
+    blankEls.forEach(function(span,i){
+      var correct=(trouState.chosen[i]===trouState.blanks[i]);
+      span.classList.add(correct?"ok":"ko");
+      if(!correct){ok=false;wrong++;span.textContent=trouState.chosen[i]+" -> "+trouState.blanks[i];}
+    });
+    if(ok){cur.score+=15;cur.correct++;confetti();showFB(fb,true,"Parfait ! Toutes les cases sont correctes !");}
+    else{loseLife();cur.errors.push({q:"Texte a trous",ans:trouState.blanks.join(", ")});showFB(fb,false,wrong+" erreur(s). Les bonnes reponses sont affichees en rouge.");}
+    nb.style.display="block";
+  }));
+  c.appendChild(fb);c.appendChild(nb);
+}
+
+// MATCH
+function doMatch(s,c){
+  var qc=document.createElement("div");qc.className="q-card";
+  qc.innerHTML="<div class='q-badge'>&#8596; Relie</div><div class='q-text'>"+s.q+"</div>";
+  c.appendChild(qc);
+  var wrap=document.createElement("div");wrap.className="match-wrap";
+  var rights=s.pairs.map(function(p){return p.right;});
+  var shuffledR=shuffle(rights.slice());
+  var selects=[];
+  s.pairs.forEach(function(p){
+    var row=document.createElement("div");row.className="match-row";
+    var left=document.createElement("div");left.className="match-left";left.textContent=p.left;
+    var arr=document.createElement("div");arr.className="match-arr";arr.innerHTML="&#8594;";
+    var sel=document.createElement("select");sel.className="match-sel";
+    var def=document.createElement("option");def.value="";def.textContent="?";sel.appendChild(def);
+    shuffledR.forEach(function(r){var o=document.createElement("option");o.value=r;o.textContent=r;sel.appendChild(o);});
+    selects.push({sel:sel,correct:p.right});
+    row.appendChild(left);row.appendChild(arr);row.appendChild(sel);wrap.appendChild(row);
+  });
+  c.appendChild(wrap);
+  var fb=mkFB(c);var nb=mkNext(c);
+  c.appendChild(mkBtn("Verifier &#10003;","btn-check",function(){
+    if(cur.answered)return;cur.answered=true;
+    var ok=true;var wrong=0;
+    selects.forEach(function(item){
+      var correct=(item.sel.value===item.correct);
+      item.sel.classList.add(correct?"ok":"ko");item.sel.disabled=true;
+      if(!correct){ok=false;wrong++;}
+    });
+    if(ok){cur.score+=15;cur.correct++;confetti();showFB(fb,true,"Parfait ! Toutes les liaisons sont correctes !");}
+    else{loseLife();cur.errors.push({q:s.q,ans:"Voir les corrections"});showFB(fb,false,wrong+" erreur(s). Les bonnes reponses sont en vert.");}
+    nb.style.display="block";
+  }));
+  c.appendChild(fb);c.appendChild(nb);
+}
+
+// END
+function endSess(){
+  stopTimer();
+  var sess=cur.sess;
+  var qCount=cur.steps.filter(function(s){return s.type!=="lesson";}).length;
+  var xpG=Math.round(sess.xp*(cur.lives>0?1:0.5)*(cur.correct/Math.max(1,qCount)));
+  xpG=Math.max(xpG,cur.lives>0&&cur.correct>0?5:0);
+  st.xp+=xpG;st.done[sess.id]=true;saveSt();
+  document.getElementById("xp-disp").textContent=st.xp;
+
+  var enc=getEnc(cur.correct,qCount);
+  var pct=Math.round((cur.correct/Math.max(1,qCount))*100);
+  document.getElementById("gong-title").textContent=sess.name;
+  document.getElementById("gong-score").textContent=cur.correct+"/"+qCount;
+  document.getElementById("gong-sub").textContent=pct+"% de reussite - +"+xpG+" XP !";
+  document.getElementById("gong-enc").textContent=enc.star+" "+enc.txt;
+  if(xpG>5)confetti();
+  document.getElementById("gong-ov").classList.remove("hidden");
+}
+
+function confetti(){
+  var w=document.getElementById("confetti-wrap");
+  var cols=["#16A34A","#4ADE80","#D97706","#FCD34D","#1D4ED8","#60A5FA","#92400E"];
+  for(var i=0;i<18;i++){
+    var cf=document.createElement("div");cf.className="confetto";
+    cf.style.cssText="left:"+Math.random()*100+"%;top:-10px;width:"+(6+Math.random()*8)+"px;height:"+(6+Math.random()*8)+"px;background:"+cols[Math.floor(Math.random()*cols.length)]+";animation-duration:"+(1.2+Math.random()*1.5)+"s;animation-delay:"+Math.random()*0.4+"s";
+    w.appendChild(cf);setTimeout(function(el){el.remove();},2500,cf);
+  }
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+document.addEventListener("DOMContentLoaded",function(){
+  loadSt();renderHome();
+  document.getElementById("btn-back").addEventListener("click",goHome);
+  document.getElementById("btn-retry").addEventListener("click",function(){startSess(cur.sess);});
+  document.getElementById("btn-home-res").addEventListener("click",goHome);
+  document.getElementById("to-retry").addEventListener("click",function(){document.getElementById("to-ov").classList.add("hidden");startSess(cur.sess);});
+  document.getElementById("to-home").addEventListener("click",function(){document.getElementById("to-ov").classList.add("hidden");goHome();});
+  document.getElementById("gong-retry").addEventListener("click",function(){document.getElementById("gong-ov").classList.add("hidden");startSess(cur.sess);});
+  document.getElementById("gong-home").addEventListener("click",function(){document.getElementById("gong-ov").classList.add("hidden");goHome();});
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+});
+</script>
+</body>
+</html>
